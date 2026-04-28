@@ -21,6 +21,7 @@ def main():
     # Getting arguments
     parser = argparse.ArgumentParser(description="KotCode")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
 
@@ -31,11 +32,15 @@ def main():
 
 
     prompt_tokens, response_tokens = get_usage_stats(response)
-    print(f"Prompt tokens: {prompt_tokens}")
-    print(f"Response tokens: {response_tokens}")
-    print("Response:")
-    print(response.text)
-
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {prompt_tokens}")
+        print(f"Response tokens: {response_tokens}")
+        print("Response:")
+        print(response.text)
+    else:
+        print("Response:")
+        print(response.text)
 
 if __name__ == "__main__":
     main()
