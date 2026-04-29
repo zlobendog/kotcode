@@ -18,6 +18,7 @@ schema_write_file = types.FunctionDeclaration(
                 description="Content to write into the file"
                 )
         },
+        required=["file_path", "content"]
     ),
 )
 

@@ -14,11 +14,15 @@ schema_run_python_file = types.FunctionDeclaration(
                 type=types.Type.STRING,
                 description="Path to the Python file to execute, relative to the working directory",
             ),
-            "args": types.Schema(
-                type=types.Type.OBJECT,
-                description="List of additional arguments to pass on to Python when executing, defaults to None"
+                "args": types.Schema(
+                type=types.Type.ARRAY, # Changed from OBJECT
+                description="List of additional arguments to pass to the script",
+                items=types.Schema(
+                    type=types.Type.STRING # Defines the type of items inside the array
                 )
+            )
         },
+        required=["file_path"]
     ),
 )
 

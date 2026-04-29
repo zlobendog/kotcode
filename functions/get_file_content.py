@@ -15,6 +15,7 @@ schema_get_file_content = types.FunctionDeclaration(
                 description="Path to the file to read the contents of, relative to the working directory",
             ),
         },
+        required=["file_path"]
     ),
 )
 

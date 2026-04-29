@@ -4,7 +4,7 @@ from google import genai
 import argparse
 from google.genai import types
 from prompts import system_prompt
-from functions.call_function import available_functions
+from functions.call_function import *
 
 
 def get_usage_stats(response):
@@ -38,23 +38,30 @@ def main():
 
 
     prompt_tokens, response_tokens = get_usage_stats(response)
+    if response.function_calls:
+        function_results = []
+        for function_call in response.function_calls:
+            function_call_result = call_function(function_call)
+            if not function_call_result.parts:
+                raise Exception("Should've been parts in that function call results")
+            if not function_call_result.parts[0].function_response:
+                raise Exception("Function response is None")
+            if not function_call_result.parts[0].function_response.response:
+                raise Exception("Function produced no results")
+            function_results.append(function_call_result.parts[0])
+
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {prompt_tokens}")
         print(f"Response tokens: {response_tokens}")
-        if response.function_calls:
-            for function_call in response.function_calls:
-                print(f"Calling function: {function_call.name}({function_call.args})")
-        else:                  
-            print("Response:")
-            print(response.text)
-    else:
-        if response.function_calls:
-            for function_call in response.function_calls:
-                print(f"Calling function: {function_call.name}({function_call.args})")
-        else:
-            print("Response:")
-            print(response.text)
+        try:
+            print(f"-> {function_call_result.parts[0].function_response.response}")
+        except:
+            print("")
+    
+    else:                  
+        print("Response:")
+        print(response.text)
 
 if __name__ == "__main__":
     main()
