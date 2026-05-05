@@ -1,5 +1,7 @@
 # calculator/pkg/calculator.py
 
+import re
+
 class Calculator:
     def __init__(self):
         self.operators = {
@@ -18,8 +20,11 @@ class Calculator:
     def evaluate(self, expression):
         if not expression or expression.isspace():
             return None
-        tokens = expression.strip().split()
+        tokens = self._tokenize(expression)
         return self._evaluate_infix(tokens)
+
+    def _tokenize(self, expression):
+        return re.findall(r"(\d+\.?\d*|[\+\-\*\/()])", expression)
 
     def _evaluate_infix(self, tokens):
         values = []
@@ -30,10 +35,17 @@ class Calculator:
                 while (
                     operators
                     and operators[-1] in self.operators
-                    and self.precedence[operators[-1]] >= self.precedence[token]
+                    and self.precedence.get(operators[-1], 0) >= self.precedence.get(token, 0)
                 ):
                     self._apply_operator(operators, values)
                 operators.append(token)
+            elif token == "(":
+                operators.append(token)
+            elif token == ")":
+                while operators and operators[-1] != "(":
+                    self._apply_operator(operators, values)
+                if not operators or operators.pop() != "(":
+                    raise ValueError("mismatched parentheses")
             else:
                 try:
                     values.append(float(token))
